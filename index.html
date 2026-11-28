@@ -9,7 +9,6 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:40px}
 h1,h2,h3,.serif{font-family:Georgia,'Times New Roman',serif}
-a{color:var(--gold2)}
 button{cursor:pointer;font-family:inherit}
 input,select,textarea{font-family:inherit;background:#101013;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 12px;font-size:15px;width:100%}
 input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}
@@ -22,7 +21,6 @@ header{position:sticky;top:0;z-index:40;background:rgba(13,13,15,.96);border-bot
 .btn.gold-outline{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
 .btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
 .btn.small{padding:7px 13px;font-size:13px}
-.btn:disabled{opacity:.5}
 .hero{margin:16px;padding:28px 20px;border:1px solid var(--gold);border-radius:18px;background:radial-gradient(120% 160% at 20% 0%,#26220f 0%,#131316 55%);text-align:center}
 .hero h1{font-size:30px;line-height:1.25}
 .hero p{color:var(--mut);margin-top:8px;font-size:15px}
@@ -50,7 +48,7 @@ header{position:sticky;top:0;z-index:40;background:rgba(13,13,15,.96);border-bot
 .row{display:flex;gap:10px}.row>*{flex:1}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,94vw);background:var(--card);z-index:70;border-left:1px solid var(--line);transform:translateX(105%);transition:.25s;overflow:auto;padding:18px}
 .drawer.open{transform:none}
-.citem{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:9px;background:var(--card2)}
+.citem{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:9px;background:var(--card2);align-items:flex-start}
 .citem img{width:58px;height:58px;object-fit:cover;border-radius:9px}
 .qty{display:flex;align-items:center;gap:8px}
 .qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#101013;color:var(--txt);font-size:16px}
@@ -70,6 +68,7 @@ header{position:sticky;top:0;z-index:40;background:rgba(13,13,15,.96);border-bot
 .toast.show{transform:translateX(-50%)}
 .uprev{width:100%;max-height:210px;object-fit:cover;border-radius:12px;margin-top:10px;border:1px solid var(--line)}
 footer{color:var(--mut);text-align:center;font-size:13px;margin-top:34px;padding:0 16px}
+footer a{color:#55555c;font-size:12px;text-decoration:none}
 .empty{color:var(--mut);text-align:center;padding:28px 0}
 .hidden{display:none!important}
 </style>
@@ -78,8 +77,7 @@ footer{color:var(--mut);text-align:center;font-size:13px;margin-top:34px;padding
 <div class="announce" id="announce"></div>
 <header>
   <div class="logo" id="logo">Goggles Store</div>
-  <button class="btn ghost" id="btnStore">Store</button>
-  <button class="btn gold-outline" id="btnAdmin">Admin Panel</button>
+  <button class="btn ghost hidden" id="btnBackStore">← Store Par Wapas</button>
   <button class="btn" id="btnCart">🛒 Cart (<span id="cartCount">0</span>)</button>
 </header>
 
@@ -99,33 +97,24 @@ footer{color:var(--mut);text-align:center;font-size:13px;margin-top:34px;padding
     </div>
     <div class="toolbar" id="catChips"></div>
     <div class="grid" id="grid"></div>
-    <div class="empty hidden" id="noProd">Koi product nahi mila.</div>
+    <div class="empty" id="noProd">Products load ho rahe hain...</div>
   </div>
   <footer>
     <div id="footName">Goggles Store</div>
     <div>Cash on Delivery • Easypaisa • JazzCash • WhatsApp Order</div>
+    <div style="margin-top:14px"><a href="#" id="ownerLink">Owner Login</a></div>
   </footer>
 </main>
 
 <!-- ============ ADMIN ============ -->
 <main id="viewAdmin" class="wrap hidden">
-  <!-- setup -->
-  <div class="acard hidden" id="authSetup" style="max-width:440px;margin:26px auto">
-    <h2>Admin Password Set Karein</h2>
-    <p style="color:var(--mut);margin-top:6px;font-size:14px">Pehli dafa admin khul raha hai. Apna password khud set karein — ye sirf aap ko pata hoga.</p>
-    <label>Naya Password</label><input type="password" id="setupPw" autocomplete="new-password">
-    <label>Password Dobara</label><input type="password" id="setupPw2" autocomplete="new-password">
-    <div style="margin-top:16px"><button class="btn" id="btnSetup" style="width:100%">Password Set Kar Ke Login Karein</button></div>
-    <p id="setupErr" style="color:var(--red);margin-top:9px;font-size:14px"></p>
+  <div class="acard hidden" id="authBox" style="max-width:440px;margin:26px auto">
+    <h2>🔒 Owner Login</h2>
+    <p style="color:var(--mut);margin-top:6px;font-size:14px;line-height:1.55">Ye panel sirf store ke owner ke liye hai. Apni email likhein — aap ko ek login link email par bheja jayega. Us link par click karte hi panel khul jayega. Sirf owner ki email par panel khulta hai, kisi aur ki email par nahi.</p>
+    <label>Owner Email</label><input type="email" id="loginEmail" value="fk402273@gmail.com">
+    <div style="margin-top:16px"><button class="btn" id="btnSendLink" style="width:100%">Login Link Bhejein</button></div>
+    <p id="authMsg" style="margin-top:10px;font-size:14px"></p>
   </div>
-  <!-- login -->
-  <div class="acard hidden" id="authLogin" style="max-width:440px;margin:26px auto">
-    <h2>🔒 Admin Login</h2>
-    <label>Password</label><input type="password" id="loginPw" autocomplete="current-password">
-    <div style="margin-top:16px"><button class="btn" id="btnLogin" style="width:100%">Login</button></div>
-    <p id="loginErr" style="color:var(--red);margin-top:9px;font-size:14px"></p>
-  </div>
-  <!-- panel -->
   <div id="panel" class="hidden">
     <div class="tabs">
       <button class="tab on" data-tab="dash">Dashboard</button>
@@ -145,21 +134,19 @@ footer{color:var(--mut);text-align:center;font-size:13px;margin-top:34px;padding
   </div>
 </main>
 
-<!-- product modal -->
 <div class="modal" id="pModal"><div class="sheet" id="pSheet"></div></div>
-
-<!-- cart drawer -->
 <div class="drawer" id="cartDrawer">
   <div style="display:flex;justify-content:space-between;align-items:center">
-    <h2>🛒 Aap Ka Cart</h2><button class="btn ghost small" id="btnCloseCart">Band Karein</button>
+    <h2>🛒 Aap Ka Cart</h2><button class="btn ghost small" id="btnCloseCart" style="padding:7px 13px;font-size:13px">Band Karein</button>
   </div>
   <div id="cartItems" style="margin-top:14px"></div>
   <div id="cartFoot"></div>
 </div>
-
 <div class="toast" id="toast"></div>
 <script>
-const KEY='gogglesStoreVercelV1';
+const SUPA_URL='https://zrlivddkarzvfjwinyvg.supabase.co';
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpybGl2ZGRrYXJ6dmZqd2lueXZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTY3MDAsImV4cCI6MjExMTQzMjcwMH0.JFuICteY3itm5hsVvfjBp8hC0cNgODCv3brD3DOBk98';
+const OWNER_EMAIL='fk402273@gmail.com';
 const U=(id,w)=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w||800}&q=70`;
 const FALLBACK=U('1572635196237-14b3f281503f');
 function seed(){return {
@@ -177,18 +164,55 @@ function seed(){return {
   {id:6,name:'Cat-Eye Chic',desc:'Cat-eye ladies design, elegant aur trendy.',price:2399,sale:1899,stock:11,gender:'Women',cat:'Sunglasses',img:U('1511499767150-a48a237f0083'),featured:false},
   {id:7,name:'Clear Frame Trendy',desc:'Transparent clear frame, aj kal ka sab se trendy style.',price:1699,sale:0,stock:16,gender:'Unisex',cat:'Eyeglasses',img:U('1572635196237-14b3f281503f'),featured:false},
   {id:8,name:'Retro Square',desc:'Retro square frame, vintage lovers ke liye khaas.',price:2099,sale:1799,stock:0,gender:'Men',cat:'Eyeglasses',img:U('1591076482161-42ce6da69f67'),featured:false}],
- orders:[],adminHash:null,nextId:100};}
-let DB; try{DB=JSON.parse(localStorage.getItem(KEY))||seed();}catch(e){DB=seed();}
-let cart=[]; try{cart=JSON.parse(localStorage.getItem(KEY+'cart'))||[];}catch(e){cart=[];}
+ orders:[],nextId:100};}
+let DB=seed(), DB_LIVE=false;
+let cart=[]; try{cart=JSON.parse(localStorage.getItem('gsCartV2'))||[];}catch(e){cart=[];}
 let curCat='',editId=null,heroUpload='';
-function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
-function saveCart(){localStorage.setItem(KEY+'cart',JSON.stringify(cart));renderCartCount();}
-save();
 const $=id=>document.getElementById(id);
 const rs=n=>'Rs '+Number(n||0).toLocaleString('en-PK');
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
 function eff(p){return p.sale>0?p.sale:p.price;}
 function imgErr(el){el.onerror=null;el.src=FALLBACK;}
+function esc(s){return String(s||'').replace(/"/g,'&quot;');}
+
+/* ---------- session ---------- */
+let session=null; try{session=JSON.parse(localStorage.getItem('gsSessionV2'));}catch(e){session=null;}
+function saveSession(){if(session)localStorage.setItem('gsSessionV2',JSON.stringify(session));else localStorage.removeItem('gsSessionV2');}
+function isOwner(){return !!(session&&session.email&&session.email.toLowerCase()===OWNER_EMAIL);}
+(function grabTokens(){
+ const h=new URLSearchParams(location.hash.replace(/^#\/?/,''));
+ const at=h.get('access_token'),rt=h.get('refresh_token');
+ if(at){session={access_token:at,refresh_token:rt||'',email:''};
+  fetch(SUPA_URL+'/auth/v1/user',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+at}}).then(r=>r.json()).then(u=>{session.email=u.email||'';saveSession();history.replaceState(null,'',location.pathname+location.search);showView(true);}).catch(()=>{saveSession();});
+ }
+})();
+
+/* ---------- supabase api ---------- */
+function headers(auth){const hd={apikey:SUPA_KEY,'Content-Type':'application/json'};hd.Authorization='Bearer '+((auth&&session&&session.access_token)?session.access_token:SUPA_KEY);return hd;}
+async function api(path,opts,auth){opts=opts||{};opts.headers=Object.assign(headers(auth),opts.headers||{});const r=await fetch(SUPA_URL+'/rest/v1/'+path,opts);if(!r.ok){const t=await r.text();throw new Error(t.slice(0,160));}const tx=await r.text();return tx?JSON.parse(tx):null;}
+async function loadDB(){
+ try{
+  const rows=await api('items?select=kind,id,data',{},false);
+  if(rows&&rows.length){
+   const d=seed();d.products=[];d.categories=[];d.discounts=[];
+   rows.forEach(rw=>{if(rw.kind==='product')d.products.push(rw.data);else if(rw.kind==='category')d.categories.push(rw.data.name);else if(rw.kind==='discount')d.discounts.push(rw.data);else if(rw.kind==='settings')d.settings=rw.data;});
+   d.products.sort((a,b)=>(b.featured-a.featured)||(a.id-b.id));
+   d.nextId=Math.max(100,d.products.reduce((m,p)=>Math.max(m,p.id),0)+1);
+   DB=d;DB_LIVE=true;
+  } else { DB_LIVE=false; }
+ }catch(e){ DB_LIVE=false; }
+ renderStore();
+}
+async function upsertItem(kind,id,data){await api('items',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({kind,id:String(id),data})},true);}
+async function deleteItem(kind,id){await api('items?kind=eq.'+encodeURIComponent(kind)+'&id=eq.'+encodeURIComponent(id),{method:'DELETE'},true);}
+async function loadOrders(){try{const rows=await api('orders?select=id,data&order=created_at.desc',{},true);DB.orders=(rows||[]).map(r=>r.data);}catch(e){DB.orders=[];}}
+async function seedToDb(){
+ for(const p of DB.products)await upsertItem('product',p.id,p);
+ for(const c of DB.categories)await upsertItem('category',c,{name:c});
+ for(const d of DB.discounts)await upsertItem('discount',d.code,d);
+ await upsertItem('settings','main',DB.settings);
+ DB_LIVE=true;
+}
 
 /* ---------- storefront ---------- */
 function renderStore(){
@@ -197,7 +221,7 @@ function renderStore(){
  $('announce').textContent=s.announce; $('heroTitle').textContent=s.heroTitle; $('heroSub').textContent=s.heroSub;
  const hi=$('heroImg'); if(s.heroImg){hi.style.display='';hi.src=s.heroImg;}else{hi.style.display='none';}
  $('catChips').innerHTML='<button class="chip'+(curCat===''?' on':'')+'" data-cat="">Sab</button>'+
-  DB.categories.map(c=>'<button class="chip'+(curCat===c?' on':'')+'" data-cat="'+c+'">'+c+'</button>').join('');
+  DB.categories.map(c=>'<button class="chip'+(curCat===c?' on':'')+'" data-cat="'+esc(c)+'">'+c+'</button>').join('');
  document.querySelectorAll('#catChips .chip').forEach(b=>b.onclick=()=>{curCat=b.dataset.cat;renderStore();});
  const q=$('q').value.trim().toLowerCase(),g=$('fGender').value;
  const list=DB.products.filter(p=>(!curCat||p.cat===curCat)&&(!g||p.gender===g)&&(!q||p.name.toLowerCase().includes(q)));
@@ -209,7 +233,7 @@ function renderStore(){
   '<span class="price" style="display:block">'+(e<p.price?'<s>'+rs(p.price)+'</s>':'')+rs(e)+'</span>'+
   (p.stock<=0?'<span class="out" style="display:block">Out of Stock</span>':p.stock<5?'<span class="low" style="display:block">Sirf '+p.stock+' bache!</span>':'')+
   '</span></button>';}).join('');
- $('noProd').classList.toggle('hidden',list.length>0);
+ $('noProd').textContent=list.length?'':'Koi product nahi mila.';
  renderCartCount();
 }
 function openProduct(id){
@@ -231,6 +255,7 @@ $('pModal').addEventListener('click',e=>{if(e.target.id==='pModal')closeModal();
 function waOrder(id){const p=DB.products.find(x=>x.id===id);const msg=encodeURIComponent('Assalam o Alaikum! Mujhe ye product order karna hai: '+p.name+' — '+rs(eff(p)));window.open('https://wa.me/'+DB.settings.whatsapp.replace(/\D/g,'')+'?text='+msg,'_blank');}
 
 /* ---------- cart & checkout ---------- */
+function saveCart(){localStorage.setItem('gsCartV2',JSON.stringify(cart));renderCartCount();}
 function renderCartCount(){$('cartCount').textContent=cart.reduce((a,c)=>a+c.qty,0);}
 function addToCart(id){
  const qty=Math.max(1,parseInt(($('pQty')||{}).value||'1',10));
@@ -244,7 +269,6 @@ function renderCart(){
  const box=$('cartItems');
  if(!cart.length){box.innerHTML='<div class="empty">Cart khali hai.</div>';$('cartFoot').innerHTML='';return;}
  box.innerHTML=cart.map(c=>{const p=DB.products.find(x=>x.id===c.id);if(!p)return '';return '<div class="citem"><img src="'+p.img+'" onerror="imgErr(this)"><div style="flex:1"><b>'+p.name+'</b><div style="color:var(--gold2);font-weight:700">'+rs(eff(p))+'</div><div class="qty"><button onclick="chQty('+c.id+',-1)">−</button><span>'+c.qty+'</span><button onclick="chQty('+c.id+',1)">+</button><button onclick="rmCart('+c.id+')" style="width:auto;padding:0 9px;color:var(--red)">✕</button></div></div><b>'+rs(eff(p)*c.qty)+'</b></div>';}).join('');
- const sub=cart.reduce((a,c)=>{const p=DB.products.find(x=>x.id===c.id);return a+(p?eff(p)*c.qty:0);},0);
  $('cartFoot').innerHTML=
  '<label>Discount Code</label><div class="row"><input id="dCode" placeholder="Maslan: WELCOME10"><button class="btn gold-outline" style="flex:0 0 110px" onclick="renderCart()">Apply</button></div><div id="coTotals"></div>'+
  '<h3 style="margin-top:16px">Checkout</h3>'+
@@ -253,16 +277,16 @@ function renderCart(){
  '<label>City *</label><input id="coCity" placeholder="Maslan: Mardan">'+
  '<label>Poora Address *</label><textarea id="coAddr" rows="2" placeholder="Ghar / mohalla / qareebi jagah"></textarea>'+
  '<label>Payment</label><select id="coPay"><option>Cash on Delivery</option><option>Easypaisa</option><option>JazzCash</option></select>'+
- '<div style="margin-top:15px"><button class="btn" style="width:100%" onclick="placeOrder()">✅ Order Place Karein</button></div>'+
+ '<div style="margin-top:15px"><button class="btn" id="btnOrder" style="width:100%" onclick="placeOrder()">✅ Order Place Karein</button></div>'+
  (DB.settings.whatsapp?'<div style="margin-top:9px"><button class="btn gold-outline" style="width:100%" onclick="waCart()">Poora Order WhatsApp Par Bhejein</button></div>':'');
- calcTotals(sub);
+ calcTotals();
 }
-function calcTotals(sub){
- sub=sub||cart.reduce((a,c)=>{const p=DB.products.find(x=>x.id===c.id);return a+(p?eff(p)*c.qty:0);},0);
+function calcTotals(){
+ const sub=cart.reduce((a,c)=>{const p=DB.products.find(x=>x.id===c.id);return a+(p?eff(p)*c.qty:0);},0);
  const code=($('dCode')||{}).value||''; const d=DB.discounts.find(x=>x.code.toUpperCase()===code.trim().toUpperCase()&&x.active);
  const disc=d?Math.round(sub*d.pct/100):0;
  const del=sub-disc>=DB.settings.freeAbove||sub===0?0:DB.settings.delivery;
- $('coTotals').innerHTML='<div class="tot"><span>Subtotal</span><span>'+rs(sub)+'</span></div>'+
+ const el=$('coTotals'); if(el)el.innerHTML='<div class="tot"><span>Subtotal</span><span>'+rs(sub)+'</span></div>'+
  (disc?'<div class="tot" style="color:var(--green)"><span>Discount ('+d.code+')</span><span>− '+rs(disc)+'</span></div>':'')+
  '<div class="tot"><span>Delivery</span><span>'+(del===0?'FREE':rs(del))+'</span></div>'+
  '<div class="tot grand"><span>Total</span><span>'+rs(sub-disc+del)+'</span></div>';
@@ -271,16 +295,18 @@ function calcTotals(sub){
 function chQty(id,d){const c=cart.find(x=>x.id===id);const p=DB.products.find(x=>x.id===id);c.qty+=d;if(c.qty<1)c.qty=1;if(p&&c.qty>p.stock){c.qty=p.stock;toast('Stock sirf '+p.stock+' hai');}saveCart();renderCart();}
 function rmCart(id){cart=cart.filter(x=>x.id!==id);saveCart();renderCart();}
 function waCart(){const t=calcTotals();const lines=cart.map(c=>{const p=DB.products.find(x=>x.id===c.id);return p.name+' x'+c.qty+' = '+rs(eff(p)*c.qty);});const msg=encodeURIComponent('Assalam o Alaikum! Mera order:\n'+lines.join('\n')+'\nTotal: '+rs(t.total));window.open('https://wa.me/'+DB.settings.whatsapp.replace(/\D/g,'')+'?text='+msg,'_blank');}
-function placeOrder(){
+async function placeOrder(){
  const name=$('coName').value.trim(),phone=$('coPhone').value.trim(),city=$('coCity').value.trim(),addr=$('coAddr').value.trim();
  if(!name||!phone||!city||!addr){toast('Naam, mobile, city aur address lazmi hain');return;}
+ const btn=$('btnOrder'); btn.disabled=true; btn.textContent='Order ja raha hai...';
  const t=calcTotals();
  const items=cart.map(c=>{const p=DB.products.find(x=>x.id===c.id);return {id:p.id,name:p.name,price:eff(p),qty:c.qty};});
- cart.forEach(c=>{const p=DB.products.find(x=>x.id===c.id);if(p)p.stock=Math.max(0,p.stock-c.qty);});
- const num=DB.orders.length?Math.max.apply(null,DB.orders.map(o=>o.num))+1:1;
- DB.orders.unshift({num,items,total:t.total,sub:t.sub,disc:t.disc,del:t.del,code:t.code,name,phone,city,addr,pay:$('coPay').value,status:'Pending',date:new Date().toLocaleString('en-PK')});
- cart=[];save();saveCart();renderStore();
- $('cartItems').innerHTML='<div style="text-align:center;padding:24px 0"><div style="font-size:38px">✅</div><h3 style="margin-top:8px">Order mil gaya!</h3><p style="color:var(--mut);margin-top:6px">Order #'+num+' — Total '+rs(t.total)+'<br>Jald hi aap ko call karke confirm kiya jayega.</p></div>';
+ const order={num:Date.now().toString().slice(-6),items,total:t.total,sub:t.sub,disc:t.disc,del:t.del,code:t.code,name,phone,city,addr,pay:$('coPay').value,status:'Pending',date:new Date().toLocaleString('en-PK')};
+ try{
+  await api('orders',{method:'POST',body:JSON.stringify({id:'ord-'+Date.now(),data:order})},false);
+ }catch(e){ btn.disabled=false; btn.textContent='✅ Order Place Karein'; toast('Order nahi ja saka — internet check karke dobara koshish karein'); return; }
+ cart=[];saveCart();
+ $('cartItems').innerHTML='<div style="text-align:center;padding:24px 0"><div style="font-size:38px">✅</div><h3 style="margin-top:8px">Order mil gaya!</h3><p style="color:var(--mut);margin-top:6px">Order #'+order.num+' — Total '+rs(t.total)+'<br>Jald hi aap ko call karke confirm kiya jayega.</p></div>';
  $('cartFoot').innerHTML='';
 }
 $('btnCart').onclick=()=>{renderCart();$('cartDrawer').classList.add('open');};
@@ -289,38 +315,36 @@ $('q').addEventListener('input',renderStore);
 $('fGender').addEventListener('change',renderStore);
 </script>
 <script>
-/* ---------- admin auth ---------- */
-async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){let h=0;for(let i=0;i<t.length;i++){h=(h*31+t.charCodeAt(i))|0;}return 'x'+h;}}
-let logged=sessionStorage.getItem('gsAdmin')==='1';
+/* ---------- admin entry & auth ---------- */
 function showView(admin){
  $('viewStore').classList.toggle('hidden',admin);
  $('viewAdmin').classList.toggle('hidden',!admin);
- $('btnStore').className=admin?'btn ghost':'btn';
- $('btnAdmin').className=admin?'btn':'btn gold-outline';
+ $('btnCart').classList.toggle('hidden',admin);
+ $('btnBackStore').classList.toggle('hidden',!admin);
  if(admin)renderAuth();
 }
-$('btnStore').onclick=()=>showView(false);
-$('btnAdmin').onclick=()=>showView(true);
+$('btnBackStore').onclick=()=>showView(false);
+$('ownerLink').addEventListener('click',e=>{e.preventDefault();showView(true);window.scrollTo(0,0);});
 function renderAuth(){
- const has=!!DB.adminHash;
- $('authSetup').classList.toggle('hidden',has);
- $('authLogin').classList.toggle('hidden',!has||logged);
- $('panel').classList.toggle('hidden',!logged);
- if(logged)renderAdmin();
+ const owner=isOwner();
+ $('authBox').classList.toggle('hidden',owner);
+ $('panel').classList.toggle('hidden',!owner);
+ if(owner){(async()=>{ if(!DB_LIVE){try{await seedToDb();toast('Store database se jud gaya ✅');}catch(e){toast('Database save me masla: '+e.message);}} await loadOrders(); renderAdmin(); })();}
+ else if(session&&session.email){ $('authMsg').style.color='var(--red)'; $('authMsg').textContent='Aap '+session.email+' se login hain — ye owner account nahi hai, panel nahi khul sakta.'; }
 }
-$('btnSetup').onclick=async()=>{
- const a=$('setupPw').value,b=$('setupPw2').value;
- if(a.length<4){$('setupErr').textContent='Password kam az kam 4 characters ka ho.';return;}
- if(a!==b){$('setupErr').textContent='Dono password ek jese nahi hain.';return;}
- DB.adminHash=await sha(a);save();logged=true;sessionStorage.setItem('gsAdmin','1');renderAuth();toast('Password set ho gaya, login ho gaye hain ✅');
-};
-$('btnLogin').onclick=async()=>{
- const h=await sha($('loginPw').value);
- if(h===DB.adminHash){logged=true;sessionStorage.setItem('gsAdmin','1');$('loginErr').textContent='';renderAuth();}
- else{$('loginErr').textContent='Password ghalat hai.';}
+$('btnSendLink').onclick=async()=>{
+ const email=$('loginEmail').value.trim();
+ if(!email){return;}
+ $('authMsg').style.color='var(--mut)'; $('authMsg').textContent='Link bheja ja raha hai...';
+ try{
+  const r=await fetch(SUPA_URL+'/auth/v1/otp',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,options:{emailRedirectTo:location.origin+location.pathname}})});
+  if(!r.ok)throw new Error(await r.text());
+  $('authMsg').style.color='var(--green)';
+  $('authMsg').textContent='✅ Login link '+email+' par bhej diya gaya hai. Email khol kar link par click karein — panel yahin khul jayega. (Sirf owner ki email par panel khulta hai.)';
+ }catch(e){ $('authMsg').style.color='var(--red)'; $('authMsg').textContent='Link nahi ja saka: '+String(e.message||e).slice(0,140); }
 };
 document.addEventListener('click',e=>{
- if(e.target&&e.target.id==='btnLogout'){logged=false;sessionStorage.removeItem('gsAdmin');renderAuth();}
+ if(e.target&&e.target.id==='btnLogout'){session=null;saveSession();showView(false);toast('Logout ho gaya');}
  const t=e.target.closest?e.target.closest('.tab[data-tab]'):null;
  if(t){document.querySelectorAll('.tab[data-tab]').forEach(x=>x.classList.remove('on'));t.classList.add('on');
   ['dash','products','orders','cats','disc','settings'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==t.dataset.tab));}
@@ -346,10 +370,12 @@ function renderProducts(){
  $('tab-products').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 class="serif" style="color:var(--gold2)">Products ('+DB.products.length+')</h2><button class="btn" onclick="editProduct(null)">+ Add Product</button></div><div id="pForm"></div>'+
  DB.products.map(p=>'<div class="citem"><img src="'+p.img+'" onerror="imgErr(this)"><div style="flex:1"><b>'+p.name+'</b><div style="color:var(--mut);font-size:13px">'+rs(eff(p))+(eff(p)<p.price?' <s>'+rs(p.price)+'</s>':'')+' • Stock: '+p.stock+' • '+p.cat+' • '+p.gender+'</div></div><button class="btn gold-outline small" onclick="editProduct('+p.id+')">Edit</button><button class="btn danger small" onclick="delProduct('+p.id+')">Delete</button></div>').join('');
 }
+function fileToDataUrl(input,cb){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');const sc=Math.min(1,1000/Math.max(im.width,im.height));cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.82));};im.src=r.result;};r.readAsDataURL(f);}
 function editProduct(id){
  editId=id; const p=id?DB.products.find(x=>x.id===id):{name:'',desc:'',price:2499,sale:'',stock:0,gender:'Unisex',cat:DB.categories[0]||'',img:'',featured:false};
+ window._upImg='';
  $('pForm').innerHTML='<div class="acard"><h3>'+(id?'Product Edit Karein':'Naya Product')+'</h3>'+
- '<label>Naam *</label><input id="pfName" value="'+(p.name||'').replace(/"/g,'&quot;')+'" placeholder="Maslan: Aviator Classic — Black">'+
+ '<label>Naam *</label><input id="pfName" value="'+esc(p.name)+'" placeholder="Maslan: Aviator Classic — Black">'+
  '<label>Description</label><textarea id="pfDesc" rows="3" placeholder="Product ki tafseel">'+(p.desc||'')+'</textarea>'+
  '<div class="row"><div><label>Price (Rs) *</label><input id="pfPrice" type="number" value="'+p.price+'"></div><div><label>Sale Price (Rs) — khali = no sale</label><input id="pfSale" type="number" value="'+(p.sale||'')+'"></div></div>'+
  '<div class="row"><div><label>Stock *</label><input id="pfStock" type="number" value="'+p.stock+'"></div><div><label>Gender</label><select id="pfGender">'+['Men','Women','Unisex'].map(g=>'<option'+(p.gender===g?' selected':'')+'>'+g+'</option>').join('')+'</select></div></div>'+
@@ -359,22 +385,21 @@ function editProduct(id){
  '<label style="margin-top:14px">Ya photo ka link (URL)</label><input id="pfImg" value="'+(p.img&&!p.img.startsWith('data:')?p.img:'')+'" placeholder="https://...">'+
  '<label style="display:flex;gap:8px;align-items:center;color:var(--txt);font-size:14px"><input type="checkbox" id="pfFeat" style="width:auto" '+(p.featured?'checked':'')+'> Featured (home page par upar dikhe)</label>'+
  '<div class="row" style="margin-top:15px"><button class="btn" onclick="saveProduct()">Save Karein</button><button class="btn ghost" onclick="editId=null;$(\'pForm\').innerHTML=\'\'">Cancel</button></div></div>';
- $('pfFile').addEventListener('change',ev=>{
-  const f=ev.target.files[0]; if(!f)return;
-  const r=new FileReader(); r.onload=()=>{const im=new Image(); im.onload=()=>{const cv=document.createElement('canvas');const sc=Math.min(1,1000/Math.max(im.width,im.height));cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);window._upImg=cv.toDataURL('image/jpeg',.82);const pv=$('pfPrev');pv.src=window._upImg;pv.classList.remove('hidden');toast('Photo select ho gayi — Save karna baqi hai');}; im.src=r.result;}; r.readAsDataURL(f);
- });
+ $('pfFile').addEventListener('change',ev=>{fileToDataUrl(ev.target,d=>{window._upImg=d;const pv=$('pfPrev');pv.src=d;pv.classList.remove('hidden');toast('Photo select ho gayi — Save karna baqi hai');});});
 }
-function saveProduct(){
+async function saveProduct(){
  const name=$('pfName').value.trim(); if(!name){toast('Product ka naam lazmi hai');return;}
  let img=window._upImg||$('pfImg').value.trim();
  if(editId&&!img){const old=DB.products.find(x=>x.id===editId);img=old?old.img:'';}
  if(!img)img=FALLBACK;
  const data={name,desc:$('pfDesc').value.trim(),price:parseInt($('pfPrice').value||'0',10),sale:parseInt($('pfSale').value||'0',10)||0,stock:parseInt($('pfStock').value||'0',10),gender:$('pfGender').value,cat:$('pfCat').value,img,featured:$('pfFeat').checked};
- if(editId){Object.assign(DB.products.find(x=>x.id===editId),data);toast('Product update ho gaya ✅');}
- else{DB.products.unshift(Object.assign({id:DB.nextId++},data));toast('Naya product add ho gaya ✅');}
- window._upImg='';editId=null;save();renderProducts();renderDash();renderStore();
+ try{
+  if(editId){data.id=editId;await upsertItem('product',editId,data);Object.assign(DB.products.find(x=>x.id===editId),data);toast('Product update ho gaya ✅');}
+  else{data.id=DB.nextId++;await upsertItem('product',data.id,data);DB.products.unshift(data);toast('Naya product add ho gaya ✅');}
+ }catch(e){toast('Save nahi ho saka: '+e.message);return;}
+ window._upImg='';editId=null;renderProducts();renderDash();renderStore();
 }
-function delProduct(id){if(!confirm('Ye product delete kar dein?'))return;DB.products=DB.products.filter(x=>x.id!==id);save();renderProducts();renderDash();renderStore();toast('Product delete ho gaya');}
+async function delProduct(id){if(!confirm('Ye product delete kar dein?'))return;try{await deleteItem('product',id);}catch(e){toast('Delete nahi ho saka: '+e.message);return;}DB.products=DB.products.filter(x=>x.id!==id);renderProducts();renderDash();renderStore();toast('Product delete ho gaya');}
 
 /* ---------- orders ---------- */
 function renderOrders(){
@@ -383,63 +408,61 @@ function renderOrders(){
  '<span class="mut">Customer:</span> '+o.name+' — '+o.phone+'<br><span class="mut">Address:</span> '+o.addr+', '+o.city+'<br>'+
  '<span class="mut">Items:</span> '+o.items.map(i=>i.name+' x'+i.qty).join(', ')+'<br>'+
  '<span class="mut">Payment:</span> '+o.pay+(o.code?' • Code: '+o.code+' (−'+rs(o.disc)+')':'')+' • Delivery: '+(o.del===0?'FREE':rs(o.del))+
- '<label>Status</label><select onchange="setStatus('+o.num+',this.value)">'+['Pending','Confirmed','Shipped','Delivered','Cancelled'].map(s=>'<option'+(o.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div>').join('')||'<div class="empty">Abhi koi order nahi.</div>');
+ '<label>Status</label><select onchange="setStatus(\''+o.num+'\',this.value)">'+['Pending','Confirmed','Shipped','Delivered','Cancelled'].map(s=>'<option'+(o.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div>').join('')||'<div class="empty">Abhi koi order nahi.</div>');
 }
-function setStatus(num,s){const o=DB.orders.find(x=>x.num===num);if(o){o.status=s;save();renderDash();toast('Order #'+num+' — '+s);}}
+async function setStatus(num,s){
+ const rows=await api('orders?select=id,data&data->>num=eq.'+encodeURIComponent(num),{},true).catch(()=>null);
+ const o=DB.orders.find(x=>String(x.num)===String(num)); if(!o)return; o.status=s;
+ if(rows&&rows.length){const upd=Object.assign({},o);await api('orders?id=eq.'+encodeURIComponent(rows[0].id),{method:'PATCH',body:JSON.stringify({data:upd})},true).catch(e=>toast('Status save me masla: '+e.message));}
+ renderDash(); toast('Order #'+num+' — '+s);
+}
 
 /* ---------- categories & discounts ---------- */
 function renderCats(){
  $('tab-cats').innerHTML='<div class="acard"><h3>Categories</h3><div class="row" style="margin-top:10px"><input id="newCat" placeholder="Nayi category — maslan: Luxury"><button class="btn" style="flex:0 0 110px" onclick="addCat()">Add</button></div>'+
  DB.categories.map(c=>'<div class="citem" style="align-items:center"><b style="flex:1">'+c+'</b><button class="btn danger small" onclick="delCat(\''+c.replace(/'/g,"\\'")+'\')">Delete</button></div>').join('')+'</div>';
 }
-function addCat(){const v=$('newCat').value.trim();if(!v)return;if(DB.categories.includes(v)){toast('Ye category pehle se hai');return;}DB.categories.push(v);save();renderCats();renderStore();toast('Category add ho gayi ✅');}
-function delCat(c){if(!confirm('Category "'+c+'" delete kar dein?'))return;DB.categories=DB.categories.filter(x=>x!==c);save();renderCats();renderStore();}
+async function addCat(){const v=$('newCat').value.trim();if(!v)return;if(DB.categories.includes(v)){toast('Ye category pehle se hai');return;}try{await upsertItem('category',v,{name:v});}catch(e){toast('Save nahi ho saka: '+e.message);return;}DB.categories.push(v);renderCats();renderStore();toast('Category add ho gayi ✅');}
+async function delCat(c){if(!confirm('Category "'+c+'" delete kar dein?'))return;try{await deleteItem('category',c);}catch(e){toast('Delete nahi ho saka: '+e.message);return;}DB.categories=DB.categories.filter(x=>x!==c);renderCats();renderStore();}
 function renderDisc(){
  $('tab-disc').innerHTML='<div class="acard"><h3>Discount Codes</h3><div class="row" style="margin-top:10px"><input id="newCode" placeholder="Code — maslan: SALE20" style="flex:1.4"><input id="newPct" type="number" placeholder="% — 20"><button class="btn" style="flex:0 0 110px" onclick="addDisc()">Add</button></div>'+
  DB.discounts.map((d,i)=>'<div class="citem" style="align-items:center"><b style="flex:1">'+d.code+' — '+d.pct+'% off '+(d.active?'':'<span style="color:var(--red)">(band hai)</span>')+'</b><button class="btn gold-outline small" onclick="togDisc('+i+')">'+(d.active?'Band Karein':'Chalu Karein')+'</button><button class="btn danger small" onclick="delDisc('+i+')">Delete</button></div>').join('')+'</div>';
 }
-function addDisc(){const code=$('newCode').value.trim().toUpperCase(),pct=parseInt($('newPct').value||'0',10);if(!code||!pct){toast('Code aur % dono likhein');return;}DB.discounts.push({code,pct,active:true});save();renderDisc();toast('Discount code ban gaya ✅');}
-function togDisc(i){DB.discounts[i].active=!DB.discounts[i].active;save();renderDisc();}
-function delDisc(i){DB.discounts.splice(i,1);save();renderDisc();}
+async function addDisc(){const code=$('newCode').value.trim().toUpperCase(),pct=parseInt($('newPct').value||'0',10);if(!code||!pct){toast('Code aur % dono likhein');return;}const d={code,pct,active:true};try{await upsertItem('discount',code,d);}catch(e){toast('Save nahi ho saka: '+e.message);return;}DB.discounts.push(d);renderDisc();toast('Discount code ban gaya ✅');}
+async function togDisc(i){DB.discounts[i].active=!DB.discounts[i].active;try{await upsertItem('discount',DB.discounts[i].code,DB.discounts[i]);}catch(e){toast('Save nahi ho saka: '+e.message);}renderDisc();}
+async function delDisc(i){try{await deleteItem('discount',DB.discounts[i].code);}catch(e){toast('Delete nahi ho saka: '+e.message);return;}DB.discounts.splice(i,1);renderDisc();}
 
 /* ---------- settings ---------- */
 function renderSettings(){
  const s=DB.settings;
  $('tab-settings').innerHTML='<div class="acard"><h3>Store Settings</h3>'+
- '<label>Store ka Naam</label><input id="stName" value="'+s.storeName.replace(/"/g,'&quot;')+'">'+
- '<label>Upar wali Announcement Line</label><input id="stAnn" value="'+s.announce.replace(/"/g,'&quot;')+'">'+
- '<label>Hero (bara) Title</label><input id="stHT" value="'+s.heroTitle.replace(/"/g,'&quot;')+'">'+
- '<label>Hero Subtitle</label><input id="stHS" value="'+s.heroSub.replace(/"/g,'&quot;')+'">'+
+ '<div style="color:var(--mut);font-size:13.5px">Login: <b style="color:var(--gold2)">'+(session?session.email:'')+'</b> (Owner)</div>'+
+ '<label>Store ka Naam</label><input id="stName" value="'+esc(s.storeName)+'">'+
+ '<label>Upar wali Announcement Line</label><input id="stAnn" value="'+esc(s.announce)+'">'+
+ '<label>Hero (bara) Title</label><input id="stHT" value="'+esc(s.heroTitle)+'">'+
+ '<label>Hero Subtitle</label><input id="stHS" value="'+esc(s.heroSub)+'">'+
  '<label>Hero Photo — Gallery / PC se upload</label><input type="file" id="stFile" accept="image/*">'+
  '<img id="stPrev" class="uprev '+(s.heroImg?'':'hidden')+'" src="'+s.heroImg+'">'+
  '<label>Ya hero photo ka link (URL)</label><input id="stHI" value="'+(s.heroImg&&!s.heroImg.startsWith('data:')?s.heroImg:'')+'">'+
- '<div class="row"><div><label>WhatsApp Number (orders ke liye)</label><input id="stWA" value="'+s.whatsapp+'" placeholder="923XXXXXXXXX"></div><div><label>Delivery Charges (Rs)</label><input id="stDel" type="number" value="'+s.delivery+'"></div></div>'+
+ '<div class="row"><div><label>WhatsApp Number (orders ke liye)</label><input id="stWA" value="'+esc(s.whatsapp)+'" placeholder="923XXXXXXXXX"></div><div><label>Delivery Charges (Rs)</label><input id="stDel" type="number" value="'+s.delivery+'"></div></div>'+
  '<label>Is amount se upar FREE delivery (Rs)</label><input id="stFree" type="number" value="'+s.freeAbove+'">'+
- '<div style="margin-top:15px"><button class="btn" style="width:100%" onclick="saveSettings()">Settings Save Karein</button></div></div>'+
- '<div class="acard"><h3>Admin Password Badlein</h3>'+
- '<label>Current Password</label><input type="password" id="cpOld">'+
- '<label>Naya Password</label><input type="password" id="cpNew">'+
- '<div style="margin-top:13px"><button class="btn gold-outline" onclick="changePw()">Password Badlein</button></div><p id="cpMsg" style="margin-top:8px;font-size:14px"></p></div>'+
- '<div class="acard"><h3 style="color:var(--red)">Danger Zone</h3><p style="color:var(--mut);font-size:14px;margin:6px 0 12px">Sara data saaf karke demo dobara shuru ho jayega (products, orders, password sab reset).</p><button class="btn danger" onclick="resetAll()">Reset Demo Data</button></div>';
+ '<div style="margin-top:15px"><button class="btn" style="width:100%" onclick="saveSettings()">Settings Save Karein</button></div></div>';
  heroUpload='';
- $('stFile').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');const sc=Math.min(1,1200/Math.max(im.width,im.height));cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);heroUpload=cv.toDataURL('image/jpeg',.82);const pv=$('stPrev');pv.src=heroUpload;pv.classList.remove('hidden');};im.src=r.result;};r.readAsDataURL(f);});
+ $('stFile').addEventListener('change',ev=>{fileToDataUrl(ev.target,d=>{heroUpload=d;const pv=$('stPrev');pv.src=d;pv.classList.remove('hidden');});});
 }
-function saveSettings(){
+async function saveSettings(){
  const s=DB.settings;
  s.storeName=$('stName').value.trim()||s.storeName; s.announce=$('stAnn').value; s.heroTitle=$('stHT').value; s.heroSub=$('stHS').value;
  s.heroImg=heroUpload||$('stHI').value.trim()||s.heroImg;
  s.whatsapp=$('stWA').value.trim(); s.delivery=parseInt($('stDel').value||'250',10); s.freeAbove=parseInt($('stFree').value||'5000',10);
- save();renderStore();toast('Settings save ho gayin ✅');
+ try{await upsertItem('settings','main',s);}catch(e){toast('Save nahi ho saka: '+e.message);return;}
+ renderStore();toast('Settings save ho gayin ✅');
 }
-async function changePw(){
- const old=await sha($('cpOld').value);
- if(old!==DB.adminHash){$('cpMsg').style.color='var(--red)';$('cpMsg').textContent='Current password ghalat hai.';return;}
- const n=$('cpNew').value; if(n.length<4){$('cpMsg').style.color='var(--red)';$('cpMsg').textContent='Naya password kam az kam 4 characters ka ho.';return;}
- DB.adminHash=await sha(n);save();$('cpMsg').style.color='var(--green)';$('cpMsg').textContent='Password badal gaya ✅';
-}
-function resetAll(){if(!confirm('Pakka? Sara data reset ho jayega.'))return;localStorage.removeItem(KEY);localStorage.removeItem(KEY+'cart');location.reload();}
 
+/* ---------- init ---------- */
 renderStore();renderCartCount();
+loadDB();
+if(new URLSearchParams(location.search).has('admin'))showView(true);
 </script>
 </body>
 </html>
