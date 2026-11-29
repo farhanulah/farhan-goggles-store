@@ -110,10 +110,15 @@ footer a{color:#55555c;font-size:12px;text-decoration:none}
 <main id="viewAdmin" class="wrap hidden">
   <div class="acard hidden" id="authBox" style="max-width:440px;margin:26px auto">
     <h2>🔒 Owner Login</h2>
-    <p style="color:var(--mut);margin-top:6px;font-size:14px;line-height:1.55">Ye panel sirf store ke owner ke liye hai. Apni email likhein — aap ko ek login link email par bheja jayega. Us link par click karte hi panel khul jayega. Sirf owner ki email par panel khulta hai, kisi aur ki email par nahi.</p>
+    <p style="color:var(--mut);margin-top:6px;font-size:14px;line-height:1.55">Ye panel sirf store ke owner ke liye hai. Apni email likhein — aap ko email par ek login link bheja jayega. Sab se nayi email wala link foran click karein — panel khul jayega. (Har naya link purane link ko expire kar deta hai, is liye hamesha sab se nayi email istemal karein.) Sirf owner ki email par panel khulta hai, kisi aur ki email par nahi.</p>
     <label>Owner Email</label><input type="email" id="loginEmail" value="fk402273@gmail.com">
     <div style="margin-top:16px"><button class="btn" id="btnSendLink" style="width:100%">Login Link Bhejein</button></div>
     <p id="authMsg" style="margin-top:10px;font-size:14px"></p>
+    <div id="codeBox" class="hidden" style="margin-top:14px;border-top:1px solid #333;padding-top:12px">
+      <label>Agar email me 6-digit CODE bhi aya ho, to wo yahan likhein</label>
+      <input type="text" id="loginCode" inputmode="numeric" autocomplete="one-time-code" placeholder="______" style="letter-spacing:6px;text-align:center;font-size:20px">
+      <div style="margin-top:10px"><button class="btn" id="btnVerifyCode" style="width:100%">Code Se Login Karein</button></div>
+    </div>
   </div>
   <div id="panel" class="hidden">
     <div class="tabs">
@@ -181,6 +186,11 @@ function saveSession(){if(session)localStorage.setItem('gsSessionV2',JSON.string
 function isOwner(){return !!(session&&session.email&&session.email.toLowerCase()===OWNER_EMAIL);}
 (function grabTokens(){
  const h=new URLSearchParams(location.hash.replace(/^#\/?/,''));
+ if(h.get('error')||h.get('error_code')){
+  history.replaceState(null,'',location.pathname+location.search);
+  setTimeout(()=>{showView(true);const m=$('authMsg');if(m){m.style.color='var(--red)';m.textContent='⚠️ Wo email link expire ho chuka tha ya pehle istemal ho gaya tha — is liye panel nahi khula. Pareshan na hon: neeche se NAYA link mangwayen aur foran click karein, ya email me aya 6-digit CODE istemal karein.';}},60);
+  return;
+ }
  const at=h.get('access_token'),rt=h.get('refresh_token');
  if(at){session={access_token:at,refresh_token:rt||'',email:''};
   fetch(SUPA_URL+'/auth/v1/user',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+at}}).then(r=>r.json()).then(u=>{session.email=u.email||'';saveSession();history.replaceState(null,'',location.pathname+location.search);showView(true);}).catch(()=>{saveSession();});
@@ -339,9 +349,27 @@ $('btnSendLink').onclick=async()=>{
  try{
   const r=await fetch(SUPA_URL+'/auth/v1/otp',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,options:{emailRedirectTo:location.origin+location.pathname}})});
   if(!r.ok)throw new Error(await r.text());
+  $('codeBox').classList.remove('hidden');
   $('authMsg').style.color='var(--green)';
-  $('authMsg').textContent='✅ Login link '+email+' par bhej diya gaya hai. Email khol kar link par click karein — panel yahin khul jayega. (Sirf owner ki email par panel khulta hai.)';
- }catch(e){ $('authMsg').style.color='var(--red)'; $('authMsg').textContent='Link nahi ja saka: '+String(e.message||e).slice(0,140); }
+  $('authMsg').textContent='✅ Email '+email+' par bhej di gayi hai. Us me diye link par click karein — ya email me aya 6-digit CODE neeche likh kar login karein. (Sirf owner ki email par panel khulta hai.)';
+ }catch(e){
+  const raw=String(e.message||e);
+  $('authMsg').style.color='var(--red)';
+  $('authMsg').textContent=raw.includes('rate')
+   ? '⏳ Bohat zyada koshishen ho gayi hain — email service ne kuch der ke liye nayi emails rok di hain. Thora intezar karke (taqreeban 1 ghanta) sirf EK dafa phir koshish karein, baar baar button na dabayein.'
+   : 'Link nahi ja saka: '+raw.slice(0,140);
+ }
+};
+$('btnVerifyCode').onclick=async()=>{
+ const email=$('loginEmail').value.trim(), token=$('loginCode').value.trim();
+ if(!email||!token){$('authMsg').style.color='var(--red)';$('authMsg').textContent='Pehle email aur code dono likhein.';return;}
+ $('authMsg').style.color='var(--mut)'; $('authMsg').textContent='Code check ho raha hai...';
+ const verify=async type=>{const r=await fetch(SUPA_URL+'/auth/v1/verify',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,token,type})});if(!r.ok)throw new Error(await r.text());return r.json();};
+ try{
+  let j; try{ j=await verify('email'); }catch(e1){ j=await verify('signup'); }
+  session={access_token:j.access_token,refresh_token:j.refresh_token||'',email:(j.user&&j.user.email)||email};
+  saveSession(); renderAuth(); toast('Login ho gaya ✅');
+ }catch(e){ $('authMsg').style.color='var(--red)'; $('authMsg').textContent='❌ Code ghalat hai ya expire ho gaya hai. Email wala sab se naya code likhein, ya naya link mangwayen.'; }
 };
 document.addEventListener('click',e=>{
  if(e.target&&e.target.id==='btnLogout'){session=null;saveSession();showView(false);toast('Logout ho gaya');}
